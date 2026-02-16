@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Reservas - ReservaFácil</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS básico para garantir que a barra apareça se o style.css faltar */
+        .progress-container { width: 100%; background: #ddd; border-radius: 5px; margin: 10px 0; }
+        .progress-bar { height: 20px; background: #4caf50; width: 0%; border-radius: 5px; transition: width 0.5s; }
+        .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>ReservaFácil</h2>
+        <a href="meta.html">Definir Meta</a>
+        <a href="salas.html">Salas/Máquinas</a>
+        <a href="minhas-reservas.html">Minhas Reservas</a>
+        <a href="relatar.html">Relatar Problema</a>
+        <a href="index.html">Sair</a>
+    </div>
+
+    <div class="content">
+        <h1>Meu Desempenho</h1>
+        
+        <div class="card">
+            <h3>Progresso da Carga Horária (Meta)</h3>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <p id="textoMeta">Carregando meta...</p>
+        </div>
+
+        <div class="card">
+            <h3>Histórico de Reservas</h3>
+            <table border="1" width="100%" style="border-collapse: collapse; text-align: left;">
+                <thead style="background: #eee;">
+                    <tr>
+                        <th>Ambiente</th>
+                        <th>Data</th>
+                        <th>Início</th>
+                        <th>Fim</th>
+                        <th>Total (h)</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaCorpo"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function carregarDashboard() {
+            // 1. Recupera os dados do LocalStorage
+            const instrutorAtivo = localStorage.getItem('instrutor_nome');
+            const metaDefinida = parseFloat(localStorage.getItem('meta_horas')) || 0;
+            const reservas = JSON.parse(localStorage.getItem('reservas') || '[]');
+            
+            // 2. Filtra reservas apenas deste instrutor
+            const minhasReservas = reservas.filter(r => r.instrutor === instrutorAtivo);
+            
+            let totalHoras = 0;
+            const corpo = document.getElementById('tabelaCorpo');
+            corpo.innerHTML = ""; // Limpa a tabela antes de carregar
+
+            // 3. Preenche a tabela e soma as horas
+            minhasReservas.forEach(r => {
+                totalHoras += parseFloat(r.horas || 0);
+                corpo.innerHTML += `
+                    <tr>
+                        <td>${r.sala}</td>
+                        <td>${r.data}</td>
+                        <td>${r.hI}</td>
+                        <td>${r.hF}</td>
+                        <td>${parseFloat(r.horas).toFixed(2)}h</td>
+                    </tr>`;
+            });
+
+            // 4. Atualiza Barra de Meta
+            // Evita divisão por zero e calcula a porcentagem
+            const porcentagem = metaDefinida > 0 ? Math.min((totalHoras / metaDefinida) * 100, 100) : 0;
+            
+            document.getElementById('progressBar').style.width = porcentagem + "%";
+            
+            // CORREÇÃO AQUI: Uso de crases para Template Strings
+            document.getElementById('textoMeta').innerText = 
+                `Você concluiu ${totalHoras.toFixed(2)}h de sua meta de ${metaDefinida.toFixed(2)}h.`;
+        }
+
+        // Executa ao carregar a página
+        window.onload = carregarDashboard;
+    </script>
+</body>
+</html>

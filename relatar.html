@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatar Problema - SENAI Flow</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Adicionei um estilo básico para o textarea não quebrar o layout */
+        textarea {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            resize: vertical;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>SENAI Flow</h2>
+        <a href="meta.html">Definir Meta</a>
+        <a href="salas.html">Salas/Máquinas</a>
+        <a href="minhas-reservas.html">Minhas Reservas</a>
+        <a href="relatar.html" class="active">Relatar Problema</a>
+        <a href="#" id="btnSair" style="color: #ff4d4d; font-weight: bold;">Sair</a>
+    </div>
+
+    <div class="content">
+        <div class="card">
+            <h2>Relatar Falha Técnica</h2>
+            <p>Selecione o item com defeito para bloqueio imediato:</p>
+            
+            <select id="itemDefeito">
+                <optgroup label="Salas">
+                    <option value="Lab Informática 1">Lab Informática 1</option>
+                    <option value="Lab Informática 2">Lab Informática 2</option>
+                    <option value="Mecânica">Mecânica</option>
+                    <option value="Galpão">Galpão</option>
+                    <option value="Sala Elétrica">Sala Elétrica</option>
+                    <option value="Senai Lab">Senai Lab</option>
+                </optgroup>
+                <optgroup label="Máquinas">
+                    <option value="Impressora 3D">Impressora 3D</option>
+                    <option value="Corte a Laser">Corte a Laser</option>
+                    <option value="Torno CNC">Torno CNC</option>
+                    <option value="Romi T240">Romi T240</option>
+                </optgroup>
+            </select>
+
+            <textarea id="descricao" placeholder="Descreva o problema..." rows="4"></textarea>
+            
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button onclick="enviarRelato()" style="background: #ff0000; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; flex: 2;">Bloquear para Manutenção</button>
+                <button onclick="window.location.href='minhas-reservas.html'" style="background: #666; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; flex: 1;">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function enviarRelato() {
+            const item = document.getElementById('itemDefeito').value;
+            const desc = document.getElementById('descricao').value;
+
+            if(!desc.trim()) {
+                alert("Por favor, descreva o problema antes de enviar.");
+                return;
+            }
+
+            // Lógica do LocalStorage
+            let problemas = JSON.parse(localStorage.getItem('problemas') || '[]');
+            
+            // Verifica se o item já está na lista de problemas
+            if(!problemas.includes(item)) {
+                problemas.push(item);
+                localStorage.setItem('problemas', JSON.stringify(problemas));
+            }
+
+            // CORREÇÃO AQUI: Uso de crases (backticks) para Template Strings
+            alert(`O item "${item}" foi bloqueado. O Administrador foi notificado.`);
+            
+            window.location.href = 'salas.html';
+        }
+
+        // Lógica de Sair
+        document.getElementById('btnSair').onclick = function(e) {
+            e.preventDefault(); // Evita que o link '#' recarregue a página
+            localStorage.removeItem('tipo');
+            window.location.href = 'index.html';
+        };
+    </script>
+</body>
+</html>

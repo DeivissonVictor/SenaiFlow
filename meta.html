@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Definir Meta - SENAI Flow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>SENAI Flow</h2>
+        <a href="meta.html" class="active">Definir Meta</a>
+        <a href="#" id="btnSair" style="color: #ff4d4d; font-weight: bold;">Sair</a>
+    </div>
+
+    <div class="content">
+        <div class="card">
+            <h2>Bem-vindo! Defina sua meta mensal</h2>
+            <p>Sua meta ajuda a monitorar o uso das salas e equipamentos.</p>
+            <input type="number" id="inputMeta" placeholder="Horas desejadas (ex: 40)">
+            <button onclick="salvarMeta()" class="primary" style="width: 100%; margin-top: 10px;">Confirmar e Ver Salas</button>
+        </div>
+    </div>
+
+    <script>
+       function salvarMeta() {
+    const meta = document.getElementById('inputMeta').value;
+    const cracha = localStorage.getItem('usuarioLogado');
+
+    if(meta > 0 && cracha) {
+        let metas = JSON.parse(localStorage.getItem('metas_usuarios') || '{}');
+        metas[cracha] = {
+            metaTotal: parseFloat(meta),
+            horasRealizadas: 0 // Começa zerado
+        };
+        localStorage.setItem('metas_usuarios', JSON.stringify(metas));
+        window.location.href = 'salas.html';
+    } else {
+        alert("Por favor, insira um valor válido.");
+    }
+}
+    </script>
+</body>
+</html>

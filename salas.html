@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Salas e Equipamentos - SENAI Flow</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos básicos para garantir o funcionamento do grid e botões */
+        .grid-salas { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+            gap: 20px; 
+            margin-top: 10px; 
+        }
+        
+        /* Estilos para os novos Cards com Imagens */
+        .card-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 15px;
+            transition: 0.3s;
+        }
+        .card-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .card-item.bloqueado {
+            filter: grayscale(1);
+            opacity: 0.7;
+        }
+        .btn-reserva {
+            padding: 10px 20px;
+            background-color: #004a8d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-reserva:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>SENAI Flow</h2>
+        <a href="meta.html">Definir Meta</a>
+        <a href="salas.html" class="active">Salas e Máquinas</a>
+        <a href="minhas-reservas.html">Minhas Reservas</a>
+        <a href="relatar.html">Relatar Problema</a>
+        <hr style="border: 1px solid rgba(255,255,255,0.1); margin: 20px 0;">
+        <a href="#" id="btnSair" style="color: #ff4d4d; font-weight: bold;">Sair</a>
+    </div>
+
+    <div class="content">
+        <h1>Selecione o Ambiente ou Equipamento</h1>
+        <p>Escolha abaixo o local para realizar sua reserva prática.</p>
+        
+        <div class="card">
+            <h3>Laboratórios e Salas</h3>
+            <div id="listaSalas" class="grid-salas"></div>
+        </div>
+
+        <div class="card">
+            <h3>Equipamentos Específicos</h3>
+            <div id="listaMaquinas" class="grid-salas"></div>
+        </div>
+    </div>
+
+    <script>
+        // SEGURANÇA: Verifica se o usuário está logado
+        if (!localStorage.getItem('tipo')) {
+            window.location.href = 'index.html';
+        }
+
+        // FUNÇÃO DE LOGOUT (Conserta o botão Sair)
+        document.getElementById('btnSair').onclick = function(e) {
+            e.preventDefault(); // Evita que a página recarregue pelo link '#'
+            localStorage.removeItem('tipo');
+            localStorage.removeItem('usuarioLogado');
+            localStorage.removeItem('instrutor_nome');
+            window.location.href = 'index.html';
+        };
+
+        function carregarSalas() {
+            const mapaFotos = {
+                "Mecânica": "mecanica.jpg",
+                "Lab Informática 2": "informatica2.jpg",
+                "Galpão": "galpao.jpg",
+                "Corte a Laser": "corte_laser.jpg",
+                "Impressora 3D": "impressora3d.jpg",
+                "Torno CNC": "torno_cnc.jpg",
+                "Romi T240": "romi_t240.jpg",
+                "Lab Informática 1": "informatica1.jpg",
+                "Sala Elétrica": "eletrica.jpg",
+                "Senai Lab": "senailab.jpg"
+            };
+
+            const salasPadrao = [
+                { nome: "Lab Informática 1", tipo: "Sala" },
+                { nome: "Lab Informática 2", tipo: "Sala" },
+                { nome: "Mecânica", tipo: "Sala" },
+                { nome: "Galpão", tipo: "Sala" },
+                { nome: "Sala Elétrica", tipo: "Sala" },
+                { nome: "Senai Lab", tipo: "Sala" }
+            ];
+
+            const maquinasPadrao = [
+                { nome: "Impressora 3D", tipo: "Equipamento" },
+                { nome: "Corte a Laser", tipo: "Equipamento" },
+                { nome: "Torno CNC", tipo: "Equipamento" },
+                { nome: "Romi T240", tipo: "Equipamento" }
+            ];
+
+            const itensNovos = JSON.parse(localStorage.getItem('itens_cadastrados') || '[]');
+            const problemas = JSON.parse(localStorage.getItem('problemas') || '[]');
+            const todosOsItens = [...salasPadrao, ...maquinasPadrao, ...itensNovos];
+
+            const containerSalas = document.getElementById('listaSalas');
+            const containerMaquinas = document.getElementById('listaMaquinas');
+
+            containerSalas.innerHTML = "";
+            containerMaquinas.innerHTML = "";
+
+            todosOsItens.forEach(item => {
+                const isBloqueado = problemas.includes(item.nome);
+                const foto = mapaFotos[item.nome] || "default.jpg"; 
+
+                const cardHTML = `
+                    <div class="card-item ${isBloqueado ? 'bloqueado' : ''}">
+                        <img src="${foto}" alt="${item.nome}">
+                        <h4>${item.nome}</h4>
+                        <p style="font-size: 0.8rem; margin-bottom: 10px; color: ${isBloqueado ? '#ff0000' : '#28a745'}">
+                            ${isBloqueado ? '● Em Manutenção' : '● Disponível'}
+                        </p>
+                        <button class="btn-reserva" 
+                            ${isBloqueado ? 'disabled' : ''} 
+                            onclick="selecionarItem('${item.nome}')">
+                            ${isBloqueado ? 'Indisponível' : 'Reservar'}
+                        </button>
+                    </div>
+                `;
+
+                if (item.tipo === "Sala") {
+                    containerSalas.insertAdjacentHTML('beforeend', cardHTML);
+                } else {
+                    containerMaquinas.insertAdjacentHTML('beforeend', cardHTML);
+                }
+            });
+        }
+
+        function selecionarItem(nome) {
+            localStorage.setItem('sala_selecionada', nome);
+            window.location.href = 'reservar.html';
+        }
+
+        window.onload = carregarSalas;
+    </script>
+</body>
+</html>

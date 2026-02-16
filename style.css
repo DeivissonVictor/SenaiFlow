@@ -1,0 +1,225 @@
+/* Paleta de Cores e Variáveis Globais */
+:root {
+    --senai-blue: #004a8d;
+    --senai-red: #ff0000;
+    --white: #ffffff;
+    --gray-bg: #f4f7f9;
+    --gray-text: #333333;
+    --success: #28a745;
+    --accent-teal: #00d1b2; /* Cor de destaque para calendários e seleções */
+    --dark-card: #1a1d23;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--white);
+    display: flex;
+    min-height: 100vh;
+    color: var(--gray-text);
+}
+
+/* Sidebar Estilizada */
+.sidebar {
+    width: 260px;
+    background-color: var(--senai-blue);
+    color: var(--white);
+    padding: 20px;
+    position: fixed;
+    height: 100%;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+.sidebar h2 {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    text-align: center;
+    color: var(--accent-teal);
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+}
+
+.sidebar a {
+    color: var(--white);
+    text-decoration: none;
+    display: block;
+    padding: 12px 15px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    transition: background 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: rgba(255,255,255,0.1);
+}
+
+.sidebar a.active {
+    background-color: var(--senai-red);
+}
+
+/* Área de Conteúdo */
+.content {
+    margin-left: 260px;
+    padding: 40px;
+    width: calc(100% - 260px);
+    display: flex;
+    flex-direction: column;
+}
+
+/* GRID DE SALAS E MÁQUINAS COM IMAGENS */
+.grid-salas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.card-item {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+    padding-bottom: 15px;
+}
+
+.card-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.card-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-bottom: 1px solid #eee;
+}
+
+.card-item h4 {
+    padding: 10px;
+    color: var(--senai-blue);
+}
+
+/* Calendário Moderno (Consertado e Alinhado) */
+.calendar-container {
+    background-color: var(--dark-card);
+    padding: 20px;
+    border-radius: 15px;
+    width: 350px;
+    margin: 20px auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    color: var(--accent-teal);
+    font-weight: bold;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 7 colunas iguais */
+    gap: 8px;
+    text-align: center;
+    justify-items: center; /* Centraliza os itens horizontalmente */
+    align-items: center;    /* Centraliza os itens verticalmente */
+}
+
+.calendar-day {
+    width: 100%;
+    max-width: 40px;      /* Limita a largura do botão */
+    aspect-ratio: 1 / 1;  /* Faz o dia ser um quadrado perfeito */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    background: #2c2f33;
+    color: #fff;
+    border: 1px solid #444;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.calendar-day:hover:not(.reserved):not(.empty) {
+    background: var(--accent-teal);
+    color: var(--dark-card);
+}
+
+.calendar-day.selected {
+    background: var(--accent-teal) !important;
+    color: var(--dark-card) !important;
+    font-weight: bold;
+    border-color: var(--accent-teal);
+}
+
+.calendar-day.reserved {
+    background: #ff4d4d !important;
+    color: white !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.calendar-day.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+}
+
+/* Entradas de Horário */
+.time-inputs {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    background: #252932;
+    padding: 15px;
+    border-radius: 10px;
+    color: var(--accent-teal);
+}
+
+.time-inputs input {
+    border: none;
+    padding: 5px;
+    border-radius: 4px;
+    margin-top: 5px;
+    text-align: center;
+}
+
+/* Botões */
+.btn-confirmar {
+    background-color: var(--senai-blue); /* Ajustado para o azul do SENAI como na imagem */
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    width: 100%;
+    margin-top: 15px;
+    transition: background 0.3s;
+}
+
+.btn-confirmar:hover {
+    filter: brightness(1.2);
+}
+
+.btn-reserva {
+    background-color: var(--senai-blue);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
